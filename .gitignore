@@ -50,3 +50,7 @@ desktop.ini
 # Logs and debug files
 *.log
 ps_debug.txt
+
+# Hardware documentation / components
+SmartSight_Components_List.pdf
+
