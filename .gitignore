@@ -1,0 +1,52 @@
+# Archives and compressed packages
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# Virtual environments
+glassesEnv/
+*env/
+venv/
+.venv/
+env/
+ENV/
+
+# Large datasets (preserve configs & roboflow metadata)
+smart_glasses/dataset_V1/train/
+smart_glasses/dataset_V1/valid/
+smart_glasses/dataset_V1/test/
+
+# Large media / test recordings
+RAW_DOC/Model_Test_Video/*.mp4
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.pkl
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# IDE & Editor settings
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Operating System files
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.DS_Store
+
+# Logs and debug files
+*.log
+ps_debug.txt

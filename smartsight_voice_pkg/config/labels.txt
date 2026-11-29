@@ -1,0 +1,17 @@
+animal
+bus
+car
+chair
+downstairs
+dustbin
+footpath
+person
+pothole
+road_divider
+streetlight
+table
+truck
+two_wheeler
+upstairs
+wall
+zebracrossing

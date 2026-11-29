@@ -1,0 +1,83 @@
+{
+  "model": "YOLOv8n fine-tuned, object detection",
+  "version": "v1",
+  "target_board": "Radxa Zero 3W (RK3566, 2 GB)",
+  "num_classes": 17,
+  "classes": [
+    "animal",
+    "bus",
+    "car",
+    "chair",
+    "downstairs",
+    "dustbin",
+    "footpath",
+    "person",
+    "pothole",
+    "road_divider",
+    "streetlight",
+    "table",
+    "truck",
+    "two_wheeler",
+    "upstairs",
+    "wall",
+    "zebracrossing"
+  ],
+  "input": {
+    "available_sizes": [
+      640,
+      416
+    ],
+    "onnx": "NCHW float32 [1,3,S,S], RGB, values 0-1",
+    "rknn": "NHWC uint8 [1,S,S,3], RGB 0-255 (the /255 scaling is baked into the .rknn)",
+    "letterbox": {
+      "keep_aspect_ratio": true,
+      "pad_value": 0,
+      "note": "training images were letterboxed with BLACK edges, so pad with 0"
+    }
+  },
+  "output": {
+    "shape": "[1, 21, N] with N = 8400 (640 px) or 3549 (416 px)",
+    "rows": "0-3: cx, cy, w, h in letterboxed pixels; 4+: per-class scores (already sigmoid, no objectness)",
+    "decode": "transpose, class = argmax, score = max, apply per-class thresholds, xywh -> xyxy, class-aware NMS IoU 0.7, undo letterbox"
+  },
+  "thresholds": {
+    "min_conf": 0.25,
+    "default": 0.4,
+    "per_class": {
+      "downstairs": 0.25,
+      "upstairs": 0.25,
+      "pothole": 0.25,
+      "car": 0.25,
+      "truck": 0.25,
+      "bus": 0.25,
+      "road_divider": 0.3,
+      "person": 0.35
+    },
+    "ignore_classes": [
+      "streetlight",
+      "two_wheeler",
+      "animal"
+    ],
+    "danger_classes": [
+      "downstairs",
+      "upstairs",
+      "pothole",
+      "car",
+      "truck",
+      "bus"
+    ]
+  },
+  "spoken_names": {
+    "zebracrossing": "zebra crossing",
+    "road_divider": "road divider",
+    "downstairs": "stairs going down",
+    "upstairs": "stairs going up"
+  },
+  "measured_on_dataset_splits": {
+    "val_mAP50": 0.755,
+    "val_mAP50_95": 0.561,
+    "test_mAP50": 0.655,
+    "test_mAP50_95": 0.451,
+    "note": "not yet measured on the glasses camera"
+  }
+}

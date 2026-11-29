@@ -1,0 +1,90 @@
+{
+  "model": "YOLOv8n fine-tuned, object detection",
+  "version": "v1",
+  "num_classes": 17,
+  "classes": [
+    "animal",
+    "bus",
+    "car",
+    "chair",
+    "downstairs",
+    "dustbin",
+    "footpath",
+    "person",
+    "pothole",
+    "road_divider",
+    "streetlight",
+    "table",
+    "truck",
+    "two_wheeler",
+    "upstairs",
+    "wall",
+    "zebracrossing"
+  ],
+  "input": {
+    "size": 640,
+    "onnx": "NCHW float32 [1,3,640,640], RGB, values 0-1",
+    "tflite": "read from the .tflite file; run reference/check_tflite.py to write config/tflite_contract.json (recent Ultralytics LiteRT exports are NCHW float)",
+    "letterbox": {
+      "keep_aspect_ratio": true,
+      "pad_value": 0,
+      "note": "training images were letterboxed with BLACK edges, so pad with 0. Feed the frame upright (apply camera rotation first)."
+    }
+  },
+  "output": {
+    "onnx_shape": "[1, 21, 8400]",
+    "rows": "0-3: cx, cy, w, h in letterboxed 640-pixel units; 4+: per-class scores (already sigmoid, no objectness)",
+    "tflite_note": "box units (pixels vs 0-1) must be verified with check_tflite.py; the reference decoder auto-detects it",
+    "decode": "transpose, class = argmax, score = max, per-class thresholds, xywh -> xyxy, class-aware NMS IoU 0.7, undo letterbox"
+  },
+  "thresholds": {
+    "min_conf": 0.25,
+    "default": 0.4,
+    "per_class": {
+      "downstairs": 0.25,
+      "upstairs": 0.25,
+      "pothole": 0.25,
+      "car": 0.25,
+      "truck": 0.25,
+      "bus": 0.25,
+      "road_divider": 0.3,
+      "person": 0.35
+    },
+    "ignore_classes": [
+      "streetlight",
+      "two_wheeler",
+      "animal"
+    ],
+    "danger_classes": [
+      "downstairs",
+      "upstairs",
+      "pothole",
+      "car",
+      "truck",
+      "bus"
+    ]
+  },
+  "spoken_names": {
+    "zebracrossing": "zebra crossing",
+    "road_divider": "road divider",
+    "downstairs": "stairs going down",
+    "upstairs": "stairs going up"
+  },
+  "alerts": {
+    "zones": "image width split 25% / 50% / 25% into left / front / right by box centre x",
+    "min_consecutive_frames": 3,
+    "repeat_seconds": 6.0,
+    "close_if_box_height_over_frame_fraction": 0.6,
+    "max_phrases_per_announcement": 2,
+    "priority": "danger classes first, then close objects, then larger boxes",
+    "phrase": "[Close ]<spoken name> on the left | on the right | ahead",
+    "note": "values taken from the laptop/phone-camera test script; tune them on real walking tests"
+  },
+  "measured_on_dataset_splits": {
+    "val_mAP50": 0.755,
+    "val_mAP50_95": 0.561,
+    "test_mAP50": 0.655,
+    "test_mAP50_95": 0.451,
+    "note": "not yet measured on the glasses/phone camera"
+  }
+}

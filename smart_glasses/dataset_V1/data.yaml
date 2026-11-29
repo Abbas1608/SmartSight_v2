@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 17
+names: ['animal', 'bus', 'car', 'chair', 'downstairs', 'dustbin', 'footpath', 'person', 'pothole', 'road_divider', 'streetlight', 'table', 'truck', 'two_wheeler', 'upstairs', 'wall', 'zebracrossing']
+
+roboflow:
+  workspace: mohammed-shaikh-s-workspace
+  project: smartglasses-qewip
+  version: 1
+  license: CC BY 4.0
+  url: https://app.roboflow.com/mohammed-shaikh-s-workspace/smartglasses-qewip/1

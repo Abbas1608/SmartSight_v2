@@ -1,0 +1,1 @@
+Copy the .rknn files built on Linux into this folder (see README, Option B).

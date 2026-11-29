@@ -1,0 +1,51 @@
+# Smart Sight Voice Assistant Settings
+system:
+  app_name: "Smart Sight Multilingual Voice Assistant"
+  version: "2.0.0"
+  offline_mode: true
+
+language:
+  default: "en"
+  mode: "auto"              # "auto" or "locked"
+  persistent_file: "config/language_config.json"
+  supported:
+    - "en"
+    - "hi"
+
+detection:
+  model_config_path: "config/model_config.json"
+  freshness_window_s: 4.0   # Detections older than this are considered stale
+  duplicate_cooldown_s: 5.0 # Seconds before repeating the same stationary object
+  immediate_reminder_s: 3.0 # Urgent hazard repeat interval if still in center view
+  moved_s: 2.0              # Seconds before announcing an object that crossed sides
+  confirm_frames: 2         # Frames required to confirm a detection
+  respect_ignore_classes: true  # streetlight, two_wheeler, animal ignored for auto-alerts
+  respect_danger_classes: true  # downstairs, upstairs, pothole, car, truck, bus given P0
+
+spatial:
+  zones:
+    left_boundary: 0.38     # x_center < 0.38 -> left
+    right_boundary: 0.62    # x_center > 0.62 -> right
+                            # 0.38 <= x_center <= 0.62 -> center
+  closeness:
+    immediate_area: 0.35    # bbox area fraction or height fraction
+    near_area: 0.18
+    medium_area: 0.08
+
+audio:
+  sink: "sounddevice"       # "sounddevice", "wav", or "dryrun"
+  sample_rate: 22050
+  volume: 1.0
+  speed: 1.0
+  cache_dir: "assets/audio_cache"
+  max_queue_size: 8
+  preempt_timeout_ms: 30
+
+speech:
+  asr_engine: "auto"        # "faster_whisper", "simulated", "microphone"
+  asr_model_size: "base"    # "tiny", "base", "small"
+  asr_device: "cpu"
+  asr_compute_type: "int8"
+  tts_engine: "auto"        # "piper", "windows_speech", "wav_cache", "dryrun"
+  wake_word: "hey smart sight"
+

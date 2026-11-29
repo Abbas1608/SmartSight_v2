@@ -1,0 +1,44 @@
+# SmartSight voice assistant - edit this file, not the code.
+# Every key is optional; anything missing uses the defaults in smartsight_voice/config.py.
+
+camera:
+  hfov_deg: 54.0          # OV5647 V1.3 horizontal field of view
+  ahead_deg: 6.0          # within +-6 deg of centre  -> "in front"
+  slight_deg: 14.0        # up to 14 deg -> "slightly to your left/right"; beyond -> "on your left/right"
+
+alerts:
+  min_conf: 0.40
+  class_min_conf: {stairs_down: 0.30, open_manhole: 0.30, person: 0.50}   # be more sensitive to drops
+  confirm_frames: 2
+  speak_max_proximity: medium     # obstacles farther than this stay silent (critical hazards are spoken at any range)
+  max_items: 2
+  crowd_threshold: 5
+  use_clock_face: false           # true -> "person at 1 o'clock"
+  path_clear_message: true
+
+audio:
+  sink: aplay                     # aplay on the Radxa | sounddevice on a laptop | wav | dryrun
+  device: "plughw:1,0"            # the USB-C DAC (check with: aplay -l). Always plughw, never hw (PDF trap #5)
+
+tts:
+  engine: piper                   # piper | sherpa | espeak | dryrun
+  # >>> PUT YOUR VOICE HERE (see docs/TTS_GUIDE.md) <<<
+  voice_model: voices/en_US-lessac-medium.onnx
+  speed: 1.0                      # 1.0 normal; 1.1-1.2 is brisk and good outdoors
+  noise_scale: 0.667
+  noise_w: 0.8
+  volume: 1.0
+  cache_dir: cache                # python -m smartsight_voice prebuild  fills this
+
+llm:
+  backend: llama_cpp              # llama_cpp | server | none
+  model_path: models/SmolLM2-360M-Instruct-Q4_K_M.gguf     # or Qwen2.5-0.5B-Instruct Q4_K_M
+  n_threads: 2                    # keep cores free for YOLO
+  timeout_s: 4.0
+  idle_unload_s: 60
+
+log:
+  path: /dev/shm/smartsight_events.jsonl   # RAM, not the SD card
+
+system:
+  startup_message: "SmartSight ready."

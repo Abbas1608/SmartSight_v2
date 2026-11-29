@@ -1,0 +1,21 @@
+names:
+  0: animal
+  1: bus
+  2: car
+  3: chair
+  4: downstairs
+  5: dustbin
+  6: footpath
+  7: person
+  8: pothole
+  9: road_divider
+  10: streetlight
+  11: table
+  12: truck
+  13: two_wheeler
+  14: upstairs
+  15: wall
+  16: zebracrossing
+path: C:\Users\fe\Desktop\smart_glasses\pack\calib
+train: images
+val: images

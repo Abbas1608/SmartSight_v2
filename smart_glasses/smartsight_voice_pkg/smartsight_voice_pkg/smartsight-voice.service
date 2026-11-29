@@ -1,0 +1,23 @@
+# /etc/systemd/system/smartsight-voice.service
+# Standalone voice service that receives detections over UDP from your YOLO process.
+# (If you use the single-process orchestrator from SmarSight_V2.pdf instead, import VoiceAssistant there
+#  and drop this unit - keep the Environment= lines in your main unit.)
+[Unit]
+Description=SmartSight voice assistant
+After=network-online.target sound.target sys-subsystem-net-devices-wlan0.device
+Wants=network-online.target
+
+[Service]
+User=radxa
+WorkingDirectory=/opt/smartsight-voice
+ExecStart=/opt/smartsight-voice/.venv/bin/python -m smartsight_voice -c /opt/smartsight-voice/config.yaml run --source udp --port 5005
+Restart=always
+RestartSec=2
+# RAM discipline from SmarSight_V2.pdf (section 3, trick #2)
+Environment="MALLOC_ARENA_MAX=2"
+Environment="MALLOC_TRIM_THRESHOLD_=65536"
+Environment="OMP_THREAD_LIMIT=2"
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target

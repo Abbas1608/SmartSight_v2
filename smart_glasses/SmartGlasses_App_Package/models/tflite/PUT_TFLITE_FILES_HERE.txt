@@ -1,0 +1,2 @@
+Build the .tflite files on Linux x86_64 (Colab/Kaggle/WSL) with export_tflite/export_litert.py and put them here.
+Then run check_tflite.py (see README, section 5).

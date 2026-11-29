@@ -1,0 +1,11 @@
+# core (needed everywhere)
+numpy
+PyYAML
+# voice (default engine, verified): Piper
+piper-tts>=1.3
+# optional - small LLM on the CPU (needs cmake + gcc to build on aarch64; ~10-20 min on the Radxa)
+# llama-cpp-python
+# optional - other TTS engine for Piper voices (2.x has no espeak front-end, so pin <2)
+# sherpa-onnx<2
+# optional - laptop playback
+# sounddevice
