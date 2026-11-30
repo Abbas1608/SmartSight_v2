@@ -1,8 +1,10 @@
 """SmartSight Multilingual AI Voice Assistant Package."""
-from smart_sight import SmartSightVoiceAssistant
+from .app import VoiceAssistant
 
-# Alias VoiceAssistant for backward compatibility
-VoiceAssistant = SmartSightVoiceAssistant
+try:
+    from smart_sight import SmartSightVoiceAssistant
+except ImportError:
+    SmartSightVoiceAssistant = None
 
-__all__ = ["SmartSightVoiceAssistant", "VoiceAssistant"]
+__all__ = ["VoiceAssistant", "SmartSightVoiceAssistant"]
 __version__ = "2.0.0"

@@ -1,0 +1,16 @@
+python-interpreter-path = "../ss_v2.env/Scripts/python.exe"
+search-path = [
+    ".",
+    "..",
+    "../smartsight_voice_pkg",
+    "../smartsight_voice_pkg/tests"
+]
+project-includes = [
+    "**/*.py",
+    "**/*.pyi"
+]
+project-excludes = [
+    "**/*.ipynb",
+    "**/glassesEnv/**",
+    "**/ss_v2.env/**"
+]

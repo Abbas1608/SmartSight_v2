@@ -47,22 +47,26 @@ def _alert(cfg, cls, cx=0.5, bottom=1.0, w=0.8, h=0.6, reason="new", **kw):
 
 def test_user_example_table_in_front(cfg):
     u = PhraseBook(cfg).compose([_alert(cfg, "dining table")])
+    assert u is not None
     assert u.text == "Stop, table in front."
 
 
 def test_stairs_going_down(cfg):
     u = PhraseBook(cfg).compose([_alert(cfg, "stairs_down", bottom=0.95, w=0.4, h=0.3)])
+    assert u is not None
     assert u.text == "Careful, stairs going down in front."
     assert u.priority == 0
 
 
 def test_immediate_critical_uses_exclamation(cfg):
     u = PhraseBook(cfg).compose([_alert(cfg, "stairs_down")])
+    assert u is not None
     assert u.text == "Stop! Stairs going down in front."
 
 
 def test_vehicle_approaching_side(cfg):
     u = PhraseBook(cfg).compose([_alert(cfg, "car", cx=0.95, bottom=0.95, w=0.1, h=0.3, approaching=True)])
+    assert u is not None
     assert "approaching from your right" in u.text and u.priority == 0
 
 
@@ -71,6 +75,7 @@ def test_merge_same_class_and_limit(cfg):
     a = [_alert(cfg, "chair", cx=0.1, bottom=0.8, w=0.1, h=0.2), _alert(cfg, "chair", cx=0.12, bottom=0.8, w=0.1, h=0.2),
          _alert(cfg, "person", cx=0.9, bottom=0.8, w=0.1, h=0.3), _alert(cfg, "bench", cx=0.5, bottom=0.8, w=0.1, h=0.2)]
     u = pb.compose(a)
+    assert u is not None
     assert "two chairs on your left" in u.text
     assert "Plus 1 more nearby." in u.text
 
@@ -78,6 +83,7 @@ def test_merge_same_class_and_limit(cfg):
 def test_clock_face(cfg):
     cfg["alerts"]["use_clock_face"] = True
     u = PhraseBook(cfg).compose([_alert(cfg, "person", cx=0.7, bottom=0.8, w=0.1, h=0.3)])
+    assert u is not None
     assert "o'clock" in u.text
 
 
@@ -85,6 +91,7 @@ def test_enumerate_phrases_cover_what_compose_says(cfg):
     pb = PhraseBook(cfg)
     phrases = set(pb.enumerate_phrases("all"))
     u = pb.compose([_alert(cfg, "pothole", cx=0.3, bottom=0.95, w=0.2, h=0.15)])
+    assert u is not None
     assert u.text in phrases
 
 

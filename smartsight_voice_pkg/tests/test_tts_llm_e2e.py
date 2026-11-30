@@ -3,12 +3,19 @@ import json
 import os
 import socket
 import stat
+import sys
+import tempfile
 import threading
 import time
 
+from typing import Any
+
 import pytest
 
-from conftest import FakeTTS, det
+try:
+    from .conftest import FakeTTS, det
+except ImportError:
+    from conftest import FakeTTS, det
 from smartsight_voice import VoiceAssistant
 from smartsight_voice.config import load_config
 from smartsight_voice.llm import LLM, Backend, ServerBackend, clean, keeps_keywords
@@ -63,6 +70,7 @@ def _fake_bin(tmp_path, name, body):
     return str(p)
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="aplay is Linux ALSA specific")
 def test_aplay_sink_streams_and_aborts(tmp_path):
     out = tmp_path / "got.raw"
     fake = _fake_bin(tmp_path, "aplay", 'cat > "%s"\n' % out)
@@ -85,6 +93,7 @@ def test_aplay_missing_binary_is_reported(tmp_path):
 
 
 # ------------------------------------------------------------------ espeak parsing (fake espeak-ng)
+@pytest.mark.skipif(sys.platform == "win32", reason="shell script mock requires POSIX /bin/sh")
 def test_espeak_parses_streamed_wav(tmp_path):
     import struct
     hdr = b"RIFF" + struct.pack("<I", 0xFFFFFFFF) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, 22050, 44100, 2, 16) \
@@ -149,7 +158,7 @@ def _va(cfg, backend=None, tts=None):
 
 
 def test_llm_answer_gets_scene_graph_and_is_used():
-    cfg = load_config(None, {"log": {"path": "/tmp/ss_t.jsonl"}})
+    cfg = load_config(None, {"log": {"path": os.path.join(tempfile.gettempdir(), "ss_t.jsonl")}})
     b = FakeBackend("There is a person close on your left.")
     va = _va(cfg, b)
     va.update([det("person", cx=0.2, bottom=0.95, w=0.15, h=0.4)], now=1.0)
@@ -197,7 +206,7 @@ def test_server_backend_against_local_http_server():
             self.send_response(200); self.send_header("Content-Length", str(len(data))); self.end_headers()
             self.wfile.write(data)
 
-        def log_message(self, *a):
+        def log_message(self, format: str, *args: Any) -> None:
             pass
 
     srv = http.server.HTTPServer(("127.0.0.1", 0), H)
@@ -205,7 +214,7 @@ def test_server_backend_against_local_http_server():
     cfg = load_config(None, {"llm": {"backend": "server", "server_url": "http://127.0.0.1:%d" % srv.server_port}})
     out = ServerBackend(cfg).chat("sys", "hello world", 20, 3)
     srv.shutdown()
-    assert out.startswith("Echo: hello world")
+    assert out is not None and out.startswith("Echo: hello world")
 
 
 def test_make_backend_missing_model_degrades_to_template_only(tmp_path):
@@ -221,7 +230,7 @@ def test_make_backend_missing_model_degrades_to_template_only(tmp_path):
     ("crowd", ["Crowded area, 7 people around you."]),
 ])
 def test_scenarios_produce_expected_warnings(name, expected):
-    cfg = load_config(None, {"log": {"path": "/tmp/ss_t.jsonl"}, "llm": {"backend": "none"}})
+    cfg = load_config(None, {"log": {"path": os.path.join(tempfile.gettempdir(), "ss_t.jsonl")}, "llm": {"backend": "none"}})
     va = _va(cfg, tts=FakeTTS(0.0))
     said = []
     for t, dets in SCENARIOS[name]():
@@ -233,7 +242,7 @@ def test_scenarios_produce_expected_warnings(name, expected):
 
 
 def test_udp_source_roundtrip():
-    cfg = load_config(None, {"log": {"path": "/tmp/ss_t.jsonl"}, "alerts": {"confirm_frames": 1}})
+    cfg = load_config(None, {"log": {"path": os.path.join(tempfile.gettempdir(), "ss_t.jsonl")}, "alerts": {"confirm_frames": 1}})
     va = _va(cfg)
     s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
     src = UdpSource(va, port); src.start()

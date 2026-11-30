@@ -1,0 +1,26 @@
+[tool.pyrefly]
+python-interpreter-path = "ss_v2.env/Scripts/python.exe"
+search-path = [
+    ".",
+    "smart_glasses",
+    "smartsight_voice_pkg",
+    "smartsight_voice_pkg/tests"
+]
+project-includes = [
+    "**/*.py",
+    "**/*.pyi"
+]
+project-excludes = [
+    "**/*.ipynb",
+    "**/glassesEnv/**",
+    "**/ss_v2.env/**"
+]
+
+[tool.pytest.ini_options]
+pythonpath = [
+    "smartsight_voice_pkg",
+    "."
+]
+testpaths = [
+    "smartsight_voice_pkg/tests"
+]

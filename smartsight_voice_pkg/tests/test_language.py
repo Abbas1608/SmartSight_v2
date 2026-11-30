@@ -28,6 +28,10 @@ def test_language_persistence():
         lm2 = LanguageManager(config_path=path)
         assert lm2.active_language == "hi"
         assert lm2.mode == "locked"
+        # While locked to Hindi, effective language is always Hindi regardless of query language
+        assert lm2.get_effective_language(detected_lang="en") == "hi"
+        assert lm2.get_effective_language(detected_lang="mr") == "hi"
+        assert lm2.get_effective_language(detected_lang="hi") == "hi"
 
         # Test AUTO mode behavior
         lm2.set_auto_mode()

@@ -8,8 +8,11 @@ from __future__ import annotations
 import os
 import threading
 import time
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 import yaml
+
+_PACKAGE_DIR = Path(__file__).resolve().parent
 
 from detection.schema import DetectionEvent, RawDetection
 from detection.adapter import DetectionAdapter, ProcessedObject
@@ -46,6 +49,9 @@ class SmartSightVoiceAssistant:
 
         # 1. Audio Cache & Hardware Drivers
         cache_dir = self.config.get("audio", {}).get("cache_dir", "assets/audio_cache")
+        cp = Path(cache_dir)
+        if not cp.is_absolute() and not cp.exists() and (_PACKAGE_DIR / cp).exists():
+            cache_dir = str(_PACKAGE_DIR / cp)
         self.cache = cache or AudioCache(cache_dir=cache_dir)
         self.tts = tts or make_tts_engine(self.config, self.cache)
         self.asr = asr or make_asr_engine(self.config)
@@ -103,24 +109,33 @@ class SmartSightVoiceAssistant:
         )
 
         # Metrics & Telemetry
-        self.latency_metrics: List[Dict[str, float]] = []
+        self.latency_metrics: List[Dict[str, Any]] = []
         self._lock = threading.Lock()
 
     @classmethod
     def from_config_file(cls, path: str = "config/settings.yaml") -> "SmartSightVoiceAssistant":
+        p = Path(path)
+        if not p.is_absolute() and not p.exists() and (_PACKAGE_DIR / p).exists():
+            path = str(_PACKAGE_DIR / p)
         cfg = cls._load_config(path)
         return cls(cfg)
 
     @staticmethod
     def _load_config(path: str) -> Dict[str, Any]:
-        if os.path.exists(path):
-            with open(path, "r", encoding="utf-8") as f:
+        p = Path(path)
+        if not p.is_absolute() and not p.exists() and (_PACKAGE_DIR / p).exists():
+            p = _PACKAGE_DIR / p
+        if p.exists():
+            with open(p, "r", encoding="utf-8") as f:
                 return yaml.safe_load(f) or {}
         return {}
 
     @classmethod
     def _load_default_config(cls) -> Dict[str, Any]:
         path = "config/settings.yaml"
+        p = Path(path)
+        if not p.is_absolute() and not p.exists() and (_PACKAGE_DIR / p).exists():
+            path = str(_PACKAGE_DIR / p)
         if os.path.exists(path):
             return cls._load_config(path)
         return {

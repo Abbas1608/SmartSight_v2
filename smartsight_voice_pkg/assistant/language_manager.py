@@ -5,17 +5,27 @@ import json
 import os
 import threading
 import time
+from pathlib import Path
 from typing import Optional
+
+_PKG_DIR = Path(__file__).resolve().parent.parent
 
 
 class LanguageManager:
     def __init__(
         self,
-        config_path: str = "config/language_config.json",
+        config_path: Optional[str] = None,
         default_lang: str = "en",
         default_mode: str = "auto",
     ):
-        self.config_path = config_path
+        if config_path is None:
+            self.config_path = str(_PKG_DIR / "config" / "language_config.json")
+        else:
+            p = Path(config_path)
+            if not p.is_absolute() and not p.exists() and (_PKG_DIR / p).exists():
+                self.config_path = str(_PKG_DIR / p)
+            else:
+                self.config_path = str(p)
         self._lock = threading.Lock()
         self.active_language = default_lang
         self.mode = default_mode  # "auto" or "locked"
@@ -50,11 +60,11 @@ class LanguageManager:
     def get_effective_language(self, detected_lang: Optional[str] = None) -> str:
         """Return the language to respond in based on user query language."""
         with self._lock:
-            # If user explicitly asked in a supported language in auto mode:
-            if self.mode == "auto" and detected_lang in ("en", "hi", "mr"):
-                return detected_lang
-            # If a clear detection was made:
-            if detected_lang in ("en", "hi"):
+            # If assistant is locked to a specific language, always use active language
+            if self.mode == "locked":
+                return self.active_language
+            # In auto mode, use user's detected language if supported
+            if detected_lang in ("en", "hi", "mr"):
                 return detected_lang
             return self.active_language
 

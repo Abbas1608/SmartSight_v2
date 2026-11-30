@@ -1,5 +1,6 @@
 import os
 import sys
+import tempfile
 import threading
 import time
 
@@ -13,7 +14,8 @@ from smartsight_voice.models import Detection  # noqa: E402
 
 @pytest.fixture
 def cfg():
-    c = load_config(None, {"log": {"path": "/tmp/smartsight_test_events.jsonl"}, "llm": {"backend": "none"},
+    test_log = os.path.join(tempfile.gettempdir(), "smartsight_test_events.jsonl")
+    c = load_config(None, {"log": {"path": test_log}, "llm": {"backend": "none"},
                            "alerts": {"confirm_frames": 1}})
     return c
 
