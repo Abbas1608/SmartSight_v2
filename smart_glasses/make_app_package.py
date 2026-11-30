@@ -6,7 +6,7 @@ import os, sys, json, shutil, hashlib, random
 from pathlib import Path
 import yaml
 
-ROOT      = Path(os.environ.get("SG_ROOT", r"C:\Users\fe\Desktop\smart_glasses"))
+ROOT      = Path(os.environ.get("SG_ROOT", Path(__file__).resolve().parent))
 APP       = ROOT / "app_package"
 DATA_YAML = ROOT / "data_smartglasses.yaml"
 OUT       = ROOT / "SmartGlasses_App_Package"

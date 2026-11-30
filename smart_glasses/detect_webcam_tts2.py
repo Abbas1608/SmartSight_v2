@@ -1,17 +1,26 @@
+from pathlib import Path
 import time, queue, threading, subprocess, base64
 import cv2
 import pyttsx3
 from ultralytics import YOLO
 
 # ---------------- CONFIG ----------------
-MODEL_PATH    = r"C:\Users\fe\Desktop\smart_glasses\runs\yolov8n_smartglasses_640_v1\weights\best.pt"
+_SCRIPT_DIR = Path(__file__).resolve().parent
+_CANDIDATE_PATHS = [
+    _SCRIPT_DIR / "runs" / "yolov8n_smartglasses_640_v1" / "weights" / "best.pt",
+    _SCRIPT_DIR / "backup_epoch80" / "best.pt",
+    _SCRIPT_DIR / "pack" / "best.pt",
+    _SCRIPT_DIR / "rknn_pack" / "best.pt",
+    _SCRIPT_DIR / "yolov8n.pt",
+]
+MODEL_PATH    = str(next((p for p in _CANDIDATE_PATHS if p.exists()), _SCRIPT_DIR / "runs" / "yolov8n_smartglasses_640_v1" / "weights" / "best.pt"))
 CAMERA_INDEX  = 0          # starting camera: Camo is usually 1 or 2 (press 'n' in the window to try the next one)
 MAX_INDEX     = 5          # highest camera index to try when switching
-BACKEND_FIRST = "DSHOW"    # "DSHOW" or "MSMF"; the other one is tried automatically if this fails
+BACKEND_FIRST = "MSMF"    # "DSHOW" or "MSMF"; the other one is tried automatically if this fails
 FLIP_VIEW     = False      # False for Camo / glasses (rear camera); True only for a laptop selfie-style test
 DEVICE        = 0          # 0 = GPU, "cpu" = CPU
 IMG_SIZE      = 640
-CONF_MIN      = 0.25
+CONF_MIN      = 0.65
 DEFAULT_CONF  = 0.40
 CONF_BY_CLASS = {"downstairs": 0.25, "upstairs": 0.25, "pothole": 0.25, "car": 0.25,
                  "truck": 0.25, "bus": 0.25, "road_divider": 0.30, "person": 0.35}

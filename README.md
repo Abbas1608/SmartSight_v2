@@ -42,22 +42,78 @@ SmartSight_v2/
 
 ---
 
-## 🛠️ Getting Started
+## 🛠️ Environment Setup & Installation
+
+All submodules (`smart_glasses` and `smartsight_voice_pkg`) run under a single unified Python 3.12 virtual environment named **`ss_v2.env`**.
+
+### 1. Create & Activate `ss_v2.env`
+From the project root directory (`SmartSight_v2`):
+
+```powershell
+# Create the virtual environment using Python 3.12
+py -3.12 -m venv ss_v2.env
+
+# Activate the virtual environment (PowerShell)
+.\ss_v2.env\Scripts\Activate.ps1
+# Or in Command Prompt:
+# ss_v2.env\Scripts\activate.bat
+```
+
+### 2. Install Project Dependencies
+Install the consolidated requirements:
+
+```powershell
+pip install -r requirements-ss_v2.txt
+```
+
+### 3. Install PyTorch with CUDA 12.1 Acceleration
+To ensure GPU acceleration (NVIDIA RTX / CUDA 12.1) and avoid PyPI CPU-only overrides, install the CUDA 12.1 wheels with `--no-deps`:
+
+```powershell
+# Install PyTorch 2.5.1 with CUDA 12.1
+pip install torch==2.5.1+cu121 torchvision==0.20.1+cu121 torchaudio==2.5.1+cu121 --index-url https://download.pytorch.org/whl/cu121 --no-deps --force-reinstall
+
+# Pin sympy for torch 2.5.1 compatibility
+pip install sympy==1.13.1 --no-deps
+```
+
+> **Note for CPU-only systems**: If your machine does not have an NVIDIA GPU, install the standard CPU build instead:
+> `pip install torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1`
+
+### 4. Verify Environment Installation
+Confirm GPU acceleration and dependencies are properly configured:
+
+```powershell
+python -c "import torch; print('CUDA Available:', torch.cuda.is_available(), '| Device:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
+```
+
+---
+
+## 🚀 Running the Project
+
+Ensure `ss_v2.env` is activated before running any scripts.
 
 ### 1. Vision & Detection Pipeline
-Navigate to `smart_glasses/` to explore detection scripts or train/export the model:
-```bash
+Navigate to `smart_glasses/` to run live webcam detection with voice alerts or explore training notebooks:
+```powershell
 cd smart_glasses
 python detect_webcam_tts.py
 ```
 
 ### 2. Multilingual Voice Assistant
-Navigate to `smartsight_voice_pkg/` to run the voice assistant module:
-```bash
+Navigate to `smartsight_voice_pkg/` to run the offline speech engine and assistant coordinator:
+```powershell
 cd smartsight_voice_pkg
-pip install -r requirements.txt
 python main.py
 ```
+
+### 3. Interactive Web Dashboard
+Run the Streamlit dashboard for simulated detection playback and audio testing:
+```powershell
+cd smartsight_voice_pkg
+streamlit run dashboard/app.py
+```
+
 
 ---
 

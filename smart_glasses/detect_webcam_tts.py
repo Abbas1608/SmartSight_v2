@@ -1,10 +1,19 @@
+from pathlib import Path
 import time, queue, threading, subprocess, base64
 import cv2
 import pyttsx3
 from ultralytics import YOLO
 
 # ---------------- CONFIG ----------------
-MODEL_PATH   = r"C:\Users\fe\Desktop\smart_glasses\runs\yolov8n_smartglasses_640_v1\weights\best.pt"
+_SCRIPT_DIR = Path(__file__).resolve().parent
+_CANDIDATE_PATHS = [
+    _SCRIPT_DIR / "runs" / "yolov8n_smartglasses_640_v1" / "weights" / "best.pt",
+    _SCRIPT_DIR / "backup_epoch80" / "best.pt",
+    _SCRIPT_DIR / "pack" / "best.pt",
+    _SCRIPT_DIR / "rknn_pack" / "best.pt",
+    _SCRIPT_DIR / "yolov8n.pt",
+]
+MODEL_PATH   = str(next((p for p in _CANDIDATE_PATHS if p.exists()), _SCRIPT_DIR / "runs" / "yolov8n_smartglasses_640_v1" / "weights" / "best.pt"))
 CAMERA_INDEX = 2              # try 1 or 2 if 0 is not your webcam
 FLIP_VIEW    = True       # True = mirror view for laptop tests; set False for the glasses camera
 DEVICE       = 0          # 0 = GPU, "cpu" = CPU
